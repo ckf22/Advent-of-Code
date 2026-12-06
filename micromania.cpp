@@ -6,6 +6,7 @@
 #include <queue>
 #include <cstdint>
 #include <unordered_set>
+#include <bitset>
 #include <vector>
 
 // to be used to represent numbers
@@ -235,46 +236,46 @@ int main(){
     Buttons buttons{line};
 
     std::queue<i64> queue{};
-    std::unordered_set<i64, my_simple_hash_t> results;
-    results.insert(0);
+
     queue.push(0);
 
     std::cout << '\n';
+
     constexpr int pass_count = 3, value_limit = 10000;
 
-    results.reserve(value_limit);
+    std::bitset<value_limit> registry{};
+    registry.reset();
 
     i64 sum = 0;
 
-    std::size_t previous_size = 0, i = 0;
+    bool new_numbers = true;
 
-    while( previous_size < results.size() ) {
-        previous_size = results.size();
-
+    while( new_numbers ) {
+        new_numbers = false;
         std::size_t count = queue.size();
 
-        std::cout << "Pass " << i << std::endl;
 
         for( int j = 0; j < count; ++j ){
 
             const auto buffer = buttons.apply_all_to_queue(queue.front());
 
-            std::cout << queue.front() << ": {";
+            //std::cout << queue.front() << ": {";
             for(const auto& it : buffer){
                 if( it < value_limit )
-                    if( results.insert(it).second == true){
+                    if( registry[it] == false ){
+                        new_numbers = true;
+                        registry.set(it, true);
                         queue.push(it);
-                        std::cout << it << ',';
+                        //std::cout << it << ',';
                         sum += it;
                     }
             }
-            std::cout << "\b}" << std::endl;
+            //std::cout << "\b}" << std::endl;
 
             queue.pop();
         }
-        std::cout << "Current sum of " << sum << '\n' << std::endl;
+        //std::cout << "Current sum of " << sum << '\n' << std::endl;
 
-        i++;
     }
 
 
